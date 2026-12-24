@@ -74,6 +74,10 @@ const GENRES = [
   { id: 12, name: '冒險', emoji: '🗺️' },
 ];
 
+// 台灣主流串流平台（TMDB provider ID）：Netflix、Amazon Prime Video、Apple TV、Disney+、
+// Catchplay、HBO Max、LINE TV。用 | 分隔代表「任一個平台有就算」
+const MAIN_PROVIDERS = '8|119|350|337|159|1899|625';
+
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const providerNames = (list = []) =>
   [...new Set(list.map((p) => p.provider_name).filter((n) => !/with ads/i.test(n)))];
@@ -87,6 +91,7 @@ async function getRandomMovie(genreId) {
     language: LANG,
     watch_region: REGION,
     with_watch_monetization_types: 'flatrate', // 只抽台灣串流平台上有的
+    with_watch_providers: MAIN_PROVIDERS,       // 而且是主流平台（不抽冷門小平台才有的片）
     include_adult: 'false',
     sort_by: 'popularity.desc',
     'vote_count.gte': '100',   // 至少 100 人評分，避免冷門怪片
