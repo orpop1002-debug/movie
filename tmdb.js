@@ -1,4 +1,6 @@
 // 從 TMDB 取得目前最熱門／最新上映的電影（不限串流平台，不含影集）
+const axios = require('axios');
+
 const REGION = 'TW';      // 台灣（「最新上映」用台灣的院線資料）
 const LANG = 'zh-TW';     // 繁體中文片名與簡介
 const CACHE_MS = 30 * 60 * 1000; // 結果快取 30 分鐘，避免一直打 API
@@ -6,12 +8,16 @@ const CACHE_MS = 30 * 60 * 1000; // 結果快取 30 分鐘，避免一直打 API
 const cache = new Map();
 
 async function tmdb(path, params) {
-  const url = `https://api.themoviedb.org/3${path}?${new URLSearchParams(params)}`;
-  const res = await fetch(url, {
-    headers: { Authorization: `Bearer ${process.env.TMDB_TOKEN}` },
-  });
-  if (!res.ok) throw new Error(`TMDB ${res.status}: ${await res.text()}`);
-  return res.json();
+  try {
+    const res = await axios.get(`https://api.themoviedb.org/3${path}`, {
+      params,
+      headers: { Authorization: `Bearer ${process.env.TMDB_TOKEN}` },
+    });
+    return res.data;
+  } catch (err) {
+    // 只留錯誤訊息，避免把含有金鑰的請求內容印到 log
+    throw new Error('TMDB 請求失敗：' + err.message);
+  }
 }
 
 function normalize(item) {
